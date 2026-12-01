@@ -53,9 +53,21 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
     private func startCommandWatcher() {
         let trusted = AXIsProcessTrustedWithOptions([kAXTrustedCheckOptionPrompt.takeUnretainedValue() as String: true] as CFDictionary)
         hlog("accessibility trusted: \(trusted)")
+        // Without Accessibility macOS still delivers ⌘ itself but hides the other keys, so ⌘C/⌘V/⌘Tab
+        // would look like bare ⌘ presses. Only watch once access is granted.
+        if trusted { installKeyMonitors(); return }
+        Timer.scheduledTimer(withTimeInterval: 3, repeats: true) { [weak self] t in
+            guard AXIsProcessTrusted() else { return }
+            t.invalidate(); hlog("accessibility granted"); self?.installKeyMonitors()
+        }
+    }
+
+    private func installKeyMonitors() {
         NSEvent.addGlobalMonitorForEvents(matching: [.flagsChanged, .keyDown]) { [weak self] e in self?.handle(e) }
         NSEvent.addLocalMonitorForEvents(matching: [.flagsChanged, .keyDown]) { [weak self] e in self?.handle(e); return e }
     }
+
+    private var cmdDownAt: TimeInterval = 0
 
     private func handle(_ e: NSEvent) {
         if e.type == .keyDown { cmdPresses.removeAll(); otherKeySinceCmd = true; return }
@@ -64,10 +76,13 @@ final class App: NSObject, NSApplicationDelegate, NSMenuDelegate {
         let onlyCmd = flags.subtracting([.command, .capsLock, .function, .numericPad]).isEmpty
         if cmdDown && !cmdWasDown {
             otherKeySinceCmd = !onlyCmd
+            cmdDownAt = e.timestamp
         } else if !cmdDown && cmdWasDown {
-            if !otherKeySinceCmd {
-                let now = e.timestamp
-                cmdPresses = cmdPresses.filter { now - $0 < 2.5 } + [now]
+            let now = e.timestamp
+            // A deliberate tap: short (<0.35 s) and close to the previous one (<0.6 s).
+            if !otherKeySinceCmd && now - cmdDownAt < 0.35 {
+                if let last = cmdPresses.last, now - last > 0.6 { cmdPresses.removeAll() }
+                cmdPresses.append(now)
                 if cmdPresses.count >= 5 {
                     cmdPresses.removeAll()
                     hlog("⌘×5 → built-in on")
