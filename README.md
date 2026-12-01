@@ -16,7 +16,9 @@ It replaces two apps I was running just for this setup (an equalizer and a displ
 ### Homebrew
 
 ```sh
-brew install --cask resashkin/tap/studio-display-helper
+brew tap resashkin/tap
+brew trust resashkin/tap   # newer Homebrew asks to trust third-party taps
+brew install --cask studio-display-helper
 ```
 
 ### Download
