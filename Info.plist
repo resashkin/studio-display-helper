@@ -1,0 +1,16 @@
+<?xml version="1.0" encoding="UTF-8"?>
+<!DOCTYPE plist PUBLIC "-//Apple//DTD PLIST 1.0//EN" "http://www.apple.com/DTDs/PropertyList-1.0.dtd">
+<plist version="1.0"><dict>
+  <key>CFBundleIdentifier</key><string>io.github.resashkin.StudioDisplayHelper</string>
+  <key>CFBundleName</key><string>Studio Display Helper</string>
+  <key>CFBundleDisplayName</key><string>Studio Display Helper</string>
+  <key>CFBundleExecutable</key><string>StudioDisplayHelper</string>
+  <key>CFBundleIconFile</key><string>AppIcon</string>
+  <key>CFBundlePackageType</key><string>APPL</string>
+  <key>CFBundleShortVersionString</key><string>VERSION</string>
+  <key>CFBundleVersion</key><string>VERSION</string>
+  <key>LSMinimumSystemVersion</key><string>14.4</string>
+  <key>LSUIElement</key><true/>
+  <key>NSHumanReadableCopyright</key><string>MIT License</string>
+  <key>NSAudioCaptureUsageDescription</key><string>Studio Display Helper routes the sound going to the Studio Display speakers through its equalizer to cut the bass.</string>
+</dict></plist>
